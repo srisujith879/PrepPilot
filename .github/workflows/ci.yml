@@ -1,0 +1,39 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: '22.22.2' }
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libsqlite3-dev libssl-dev libcurl4-openssl-dev
+      - run: cmake -S backend -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+      - name: API tests against a running server
+        run: |
+          DB_PATH=/tmp/ci.db ./build/preppilot > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:8090/api/health && break; sleep 1; done
+          node --test --test-timeout=30000 --test-force-exit tests/api/api.test.mjs || { cat server.log; exit 1; }
+
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: '22.22.2' }
+      - run: npm ci && npm test && npm run build
+        working-directory: frontend
+
+  docker:
+    runs-on: ubuntu-24.04
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose up -d --build --wait
+      - run: curl -fsS http://localhost:8090/api/health
+      - if: failure()
+        run: docker compose logs
+      - run: docker compose down -v

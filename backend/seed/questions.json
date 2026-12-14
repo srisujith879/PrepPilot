@@ -1,0 +1,1103 @@
+[
+ {
+  "slug": "two-sum",
+  "topic": "DSA",
+  "skill": "Arrays & Hashing",
+  "kind": "coding",
+  "difficulty": "easy",
+  "title": "Two numbers that hit a target",
+  "prompt": "Given an integer array and a target, return the indices of two different elements that add up to the target. Exactly one answer exists. Aim for better than O(n^2).",
+  "referenceAnswer": "Walk the array once. For each value v, check a hash map for target - v; if present, return both indices, otherwise store v with its index. O(n) time on average and O(n) space. Storing after the check avoids using one element twice.",
+  "rubric": [
+   {
+    "concept": "a hash map for seen values",
+    "keywords": [
+     "unordered_map",
+     "hash",
+     "dict",
+     "map"
+    ]
+   },
+   {
+    "concept": "looking up the complement",
+    "keywords": [
+     "complement",
+     "target -",
+     "target-",
+     "need",
+     "diff"
+    ]
+   },
+   {
+    "concept": "linear time",
+    "keywords": [
+     "o(n)"
+    ]
+   },
+   {
+    "concept": "returning the indices",
+    "keywords": [
+     "return",
+     "indices",
+     "index"
+    ]
+   }
+  ],
+  "starterCode": "std::vector<int> twoSum(const std::vector<int>& nums, int target) {\n    // your code\n}\n"
+ },
+ {
+  "slug": "longest-unique-substring",
+  "topic": "DSA",
+  "skill": "Arrays & Hashing",
+  "kind": "coding",
+  "difficulty": "medium",
+  "title": "Longest run without repeats",
+  "prompt": "Return the length of the longest substring of a string that has no repeated character.",
+  "referenceAnswer": "Keep a window [left, right] and the last index of each character. When s[right] was seen inside the window, move left to one past that index. Track the largest window. O(n) time, O(k) space for the alphabet.",
+  "rubric": [
+   {
+    "concept": "a sliding window",
+    "keywords": [
+     "sliding window",
+     "window",
+     "two pointer",
+     "left",
+     "start"
+    ]
+   },
+   {
+    "concept": "tracking last positions or a set",
+    "keywords": [
+     "set",
+     "map",
+     "last",
+     "seen",
+     "hash"
+    ]
+   },
+   {
+    "concept": "moving the left edge past a duplicate",
+    "keywords": [
+     "max(",
+     "duplicate",
+     "repeat",
+     "erase",
+     "shrink"
+    ]
+   },
+   {
+    "concept": "linear time",
+    "keywords": [
+     "o(n)"
+    ]
+   }
+  ],
+  "starterCode": "int longestUnique(const std::string& s) {\n    // your code\n}\n"
+ },
+ {
+  "slug": "hash-worst-case",
+  "topic": "DSA",
+  "skill": "Arrays & Hashing",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "Worst-case hash lookup",
+  "prompt": "What is the worst-case time of a lookup in a hash table that resolves collisions with linked lists?",
+  "referenceAnswer": "If every key lands in the same bucket the lookup walks one list of n items. The average case is O(1) with a good hash and bounded load factor.",
+  "options": [
+   "O(1)",
+   "O(log n)",
+   "O(n)",
+   "O(n log n)"
+  ],
+  "correctOption": 2
+ },
+ {
+  "slug": "binary-search-need",
+  "topic": "DSA",
+  "skill": "Arrays & Hashing",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "When binary search works",
+  "prompt": "Which property must the search space have for binary search to be correct?",
+  "referenceAnswer": "Binary search needs monotonicity so that one comparison discards half of the remaining candidates. Duplicates are fine.",
+  "options": [
+   "All values are unique",
+   "A condition that is monotonic: false up to a point, then true",
+   "It is stored in a hash table",
+   "Its length is a power of two"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "tree-depth",
+  "topic": "DSA",
+  "skill": "Trees & Graphs",
+  "kind": "coding",
+  "difficulty": "easy",
+  "title": "Height of a binary tree",
+  "prompt": "Return the maximum depth of a binary tree (the number of nodes on the longest root-to-leaf path).",
+  "referenceAnswer": "Return 0 for a null node, otherwise 1 + max(depth(left), depth(right)). It visits each node once: O(n) time and O(h) stack space, where h is the height.",
+  "rubric": [
+   {
+    "concept": "the empty-tree base case",
+    "keywords": [
+     "null",
+     "nullptr",
+     "!root",
+     "empty",
+     "base case"
+    ]
+   },
+   {
+    "concept": "recursion or level-order traversal",
+    "keywords": [
+     "maxdepth(",
+     "recurs",
+     "queue",
+     "bfs",
+     "dfs"
+    ]
+   },
+   {
+    "concept": "taking the larger side plus one",
+    "keywords": [
+     "max(",
+     "1 +",
+     "+ 1",
+     "+1"
+    ]
+   },
+   {
+    "concept": "linear time",
+    "keywords": [
+     "o(n)"
+    ]
+   }
+  ],
+  "starterCode": "struct Node { Node* left; Node* right; };\n\nint maxDepth(Node* root) {\n    // your code\n}\n"
+ },
+ {
+  "slug": "cycle-directed",
+  "topic": "DSA",
+  "skill": "Trees & Graphs",
+  "kind": "written",
+  "difficulty": "medium",
+  "title": "Spot a cycle in a directed graph",
+  "prompt": "How would you detect a cycle in a directed graph? Explain why the undirected-graph approach is not enough.",
+  "referenceAnswer": "Run DFS with three states: unvisited, on the current path, finished. An edge to a node on the current path is a back edge, so there is a cycle. A plain visited set is not enough because reaching a finished node by a second route is legal. Alternatively use Kahn topological sort: if some nodes never reach in-degree 0, there is a cycle. Both are O(V + E).",
+  "rubric": [
+   {
+    "concept": "depth-first search",
+    "keywords": [
+     "dfs",
+     "depth-first",
+     "depth first"
+    ]
+   },
+   {
+    "concept": "tracking nodes on the current path",
+    "keywords": [
+     "recursion stack",
+     "three color",
+     "colour",
+     "gray",
+     "grey",
+     "in progress",
+     "current path",
+     "on the stack"
+    ]
+   },
+   {
+    "concept": "the back edge idea",
+    "keywords": [
+     "back edge",
+     "ancestor"
+    ]
+   },
+   {
+    "concept": "a topological sort alternative",
+    "keywords": [
+     "topolog",
+     "kahn",
+     "in-degree",
+     "indegree"
+    ]
+   },
+   {
+    "concept": "complexity",
+    "keywords": [
+     "o(v",
+     "v + e",
+     "v+e"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "bfs-shortest",
+  "topic": "DSA",
+  "skill": "Trees & Graphs",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "Shortest path without weights",
+  "prompt": "Which traversal finds the fewest-edge path from a source in an unweighted graph?",
+  "referenceAnswer": "BFS explores nodes in order of distance from the source, so the first time it reaches a node is along a shortest path.",
+  "options": [
+   "Depth-first search",
+   "Breadth-first search",
+   "In-order traversal",
+   "Prim's algorithm"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "bst-worst",
+  "topic": "DSA",
+  "skill": "Trees & Graphs",
+  "kind": "mcq",
+  "difficulty": "medium",
+  "title": "Unbalanced search tree",
+  "prompt": "Keys 1, 2, 3, ..., n are inserted in order into a plain binary search tree. What does a search cost in the worst case?",
+  "referenceAnswer": "Sorted insertion produces a chain, so the height is n. Self-balancing trees such as red-black trees keep it O(log n).",
+  "options": [
+   "O(1)",
+   "O(log n)",
+   "O(n)",
+   "O(n^2)"
+  ],
+  "correctOption": 2
+ },
+ {
+  "slug": "climb-stairs",
+  "topic": "DSA",
+  "skill": "Dynamic Programming",
+  "kind": "coding",
+  "difficulty": "easy",
+  "title": "Count the staircase routes",
+  "prompt": "You climb a staircase of n steps, taking 1 or 2 steps at a time. How many distinct ways are there to reach the top?",
+  "referenceAnswer": "ways(n) = ways(n-1) + ways(n-2), with ways(0) = ways(1) = 1. Keep only the last two values: O(n) time and O(1) space. Plain recursion is exponential because it solves the same subproblems repeatedly.",
+  "rubric": [
+   {
+    "concept": "the recurrence from the two previous steps",
+    "keywords": [
+     "n-1",
+     "n - 1",
+     "i-1",
+     "i - 1",
+     "previous",
+     "prev",
+     "a + b",
+     "fibonacci"
+    ]
+   },
+   {
+    "concept": "base cases",
+    "keywords": [
+     "base",
+     "n <= 1",
+     "n<=1",
+     "n <= 2",
+     "= 1"
+    ]
+   },
+   {
+    "concept": "avoiding repeated work",
+    "keywords": [
+     "memo",
+     "dp",
+     "tabulation",
+     "two variables",
+     "iterative",
+     "for"
+    ]
+   },
+   {
+    "concept": "linear time",
+    "keywords": [
+     "o(n)"
+    ]
+   }
+  ],
+  "starterCode": "long long ways(int n) {\n    // your code\n}\n"
+ },
+ {
+  "slug": "coin-change",
+  "topic": "DSA",
+  "skill": "Dynamic Programming",
+  "kind": "coding",
+  "difficulty": "medium",
+  "title": "Fewest coins for an amount",
+  "prompt": "Given coin values (unlimited supply) and an amount, return the minimum number of coins needed, or -1 if it cannot be made.",
+  "referenceAnswer": "dp[0] = 0 and dp[x] = 1 + min(dp[x - c]) over coins c <= x. Start other entries at infinity and return -1 if dp[amount] stays infinite. O(amount * coins) time, O(amount) space. A greedy choice fails, for example coins {1,3,4} and amount 6.",
+  "rubric": [
+   {
+    "concept": "a table indexed by amount",
+    "keywords": [
+     "dp",
+     "table",
+     "memo"
+    ]
+   },
+   {
+    "concept": "trying every coin",
+    "keywords": [
+     "for coin",
+     "for (int c",
+     "for c",
+     "each coin",
+     "coins"
+    ]
+   },
+   {
+    "concept": "the min plus one transition",
+    "keywords": [
+     "min(",
+     "+ 1",
+     "+1"
+    ]
+   },
+   {
+    "concept": "the impossible case",
+    "keywords": [
+     "-1",
+     "infinity",
+     "int_max",
+     "inf",
+     "unreachable"
+    ]
+   },
+   {
+    "concept": "complexity",
+    "keywords": [
+     "o(amount",
+     "o(n*",
+     "o(n *",
+     "o(a"
+    ]
+   }
+  ],
+  "starterCode": "int coinChange(const std::vector<int>& coins, int amount) {\n    // your code\n}\n"
+ },
+ {
+  "slug": "dp-conditions",
+  "topic": "DSA",
+  "skill": "Dynamic Programming",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "When DP applies",
+  "prompt": "Which two properties make a problem a good fit for dynamic programming?",
+  "referenceAnswer": "DP reuses answers to overlapping subproblems and builds an optimal answer from optimal answers to smaller ones.",
+  "options": [
+   "Greedy choice and sorting",
+   "Optimal substructure and overlapping subproblems",
+   "Divide and conquer with independent parts",
+   "Randomisation and backtracking"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "memo-vs-tab",
+  "topic": "DSA",
+  "skill": "Dynamic Programming",
+  "kind": "mcq",
+  "difficulty": "medium",
+  "title": "Memoisation or tabulation",
+  "prompt": "Which statement about memoisation compared with bottom-up tabulation is true?",
+  "referenceAnswer": "Top-down memoisation visits only reachable states. Tabulation avoids recursion overhead and often allows space optimisation.",
+  "options": [
+   "It always uses less memory",
+   "It only computes the states that are actually reached",
+   "It cannot use recursion",
+   "It has a worse time complexity"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "four-pillars-polymorphism",
+  "topic": "OOP",
+  "skill": "OOP Design",
+  "kind": "written",
+  "difficulty": "easy",
+  "title": "Polymorphism in practice",
+  "prompt": "Explain runtime polymorphism in C++ with an example. What makes it happen, and what goes wrong without it?",
+  "referenceAnswer": "A virtual function called through a base pointer or reference runs the derived override, chosen at runtime through the vtable. For example Shape* s = new Circle; s->area() calls Circle::area. Without virtual, the base version runs. A base class used this way needs a virtual destructor, or deleting through it is undefined behaviour.",
+  "rubric": [
+   {
+    "concept": "virtual functions",
+    "keywords": [
+     "virtual",
+     "override"
+    ]
+   },
+   {
+    "concept": "base pointer or reference",
+    "keywords": [
+     "base class",
+     "base pointer",
+     "pointer",
+     "reference"
+    ]
+   },
+   {
+    "concept": "dispatch through a vtable",
+    "keywords": [
+     "vtable",
+     "v-table",
+     "virtual table",
+     "dynamic dispatch",
+     "late binding"
+    ]
+   },
+   {
+    "concept": "virtual destructors",
+    "keywords": [
+     "destructor"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "composition-inheritance",
+  "topic": "OOP",
+  "skill": "OOP Design",
+  "kind": "written",
+  "difficulty": "medium",
+  "title": "Composition over inheritance",
+  "prompt": "Why do many engineers prefer composition over inheritance? Give a case where inheritance is still right.",
+  "referenceAnswer": "Inheritance couples a child to its parent internals, and deep hierarchies become fragile. Composition (has-a) lets you swap behaviour at runtime and test parts alone, as in the Strategy pattern. Inheritance still fits a true is-a relation where the child can replace the parent everywhere (Liskov), such as implementing an interface.",
+  "rubric": [
+   {
+    "concept": "tight coupling",
+    "keywords": [
+     "coupl",
+     "fragile"
+    ]
+   },
+   {
+    "concept": "has-a versus is-a",
+    "keywords": [
+     "has-a",
+     "has a",
+     "is-a",
+     "is a "
+    ]
+   },
+   {
+    "concept": "flexibility to swap behaviour",
+    "keywords": [
+     "flexib",
+     "swap",
+     "runtime",
+     "inject",
+     "strategy"
+    ]
+   },
+   {
+    "concept": "class hierarchy growth",
+    "keywords": [
+     "hierarch",
+     "explosion",
+     "deep"
+    ]
+   },
+   {
+    "concept": "substitutability",
+    "keywords": [
+     "liskov",
+     "substitut",
+     "interface",
+     "polymorph"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "raii",
+  "topic": "OOP",
+  "skill": "OOP Design",
+  "kind": "mcq",
+  "difficulty": "medium",
+  "title": "Resource safety in C++",
+  "prompt": "What does RAII guarantee?",
+  "referenceAnswer": "RAII ties a resource to an object: the destructor releases it during normal exit and stack unwinding.",
+  "options": [
+   "Objects are always allocated on the heap",
+   "A resource is released when the owning object's lifetime ends, even during an exception",
+   "Memory is collected by a background thread",
+   "All members are initialised to zero"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "solid-srp",
+  "topic": "OOP",
+  "skill": "OOP Design",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "Single responsibility",
+  "prompt": "A class validates input, writes to the database and sends email. Which SOLID principle does it break most clearly?",
+  "referenceAnswer": "It has several unrelated reasons to change. Split it into focused classes.",
+  "options": [
+   "Single responsibility",
+   "Liskov substitution",
+   "Interface segregation",
+   "Dependency inversion"
+  ],
+  "correctOption": 0
+ },
+ {
+  "slug": "index-how",
+  "topic": "DBMS",
+  "skill": "SQL & Indexing",
+  "kind": "written",
+  "difficulty": "medium",
+  "title": "What an index really does",
+  "prompt": "How does a database index speed up a query, and what does it cost? When would the database ignore it?",
+  "referenceAnswer": "An index is usually a B-tree of key to row location, so lookups and ranges cost O(log n) instead of a full table scan. Every insert, update and delete must maintain it and it uses space. The planner may skip it on low-selectivity columns, small tables, a function applied to the column, a leading wildcard LIKE, or when the leftmost column of a composite index is not filtered.",
+  "rubric": [
+   {
+    "concept": "the B-tree structure",
+    "keywords": [
+     "b-tree",
+     "btree",
+     "b+",
+     "tree"
+    ]
+   },
+   {
+    "concept": "avoiding a full scan",
+    "keywords": [
+     "full scan",
+     "table scan",
+     "scan",
+     "o(log",
+     "logarithm"
+    ]
+   },
+   {
+    "concept": "the write and storage cost",
+    "keywords": [
+     "write",
+     "insert",
+     "update",
+     "storage",
+     "space"
+    ]
+   },
+   {
+    "concept": "when it is skipped",
+    "keywords": [
+     "selectiv",
+     "function",
+     "leading",
+     "wildcard",
+     "like",
+     "small table"
+    ]
+   },
+   {
+    "concept": "composite or covering indexes",
+    "keywords": [
+     "composite",
+     "covering",
+     "multi-column",
+     "column order"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "second-highest",
+  "topic": "DBMS",
+  "skill": "SQL & Indexing",
+  "kind": "coding",
+  "difficulty": "medium",
+  "title": "Second highest salary",
+  "prompt": "Write SQL that returns the second highest distinct salary from employees(id, name, salary). Return NULL if there is none.",
+  "referenceAnswer": "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees); returns NULL automatically when there is no second value. With DENSE_RANK() you can generalise to the nth highest. An index on salary makes it fast.",
+  "rubric": [
+   {
+    "concept": "selecting from the table",
+    "keywords": [
+     "from employees"
+    ]
+   },
+   {
+    "concept": "ignoring duplicate salaries",
+    "keywords": [
+     "distinct",
+     "max(",
+     "dense_rank"
+    ]
+   },
+   {
+    "concept": "skipping the top value",
+    "keywords": [
+     "offset 1",
+     "limit 1 offset",
+     "< (select max",
+     "<(select max",
+     "dense_rank",
+     "limit 1,1"
+    ]
+   },
+   {
+    "concept": "the NULL case",
+    "keywords": [
+     "null",
+     "max(",
+     "select (select"
+    ]
+   }
+  ],
+  "starterCode": "-- employees(id, name, salary)\nSELECT ...\n"
+ },
+ {
+  "slug": "where-having",
+  "topic": "DBMS",
+  "skill": "SQL & Indexing",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "WHERE or HAVING",
+  "prompt": "What is the difference between WHERE and HAVING?",
+  "referenceAnswer": "WHERE runs before GROUP BY, HAVING after it, so aggregate conditions belong in HAVING.",
+  "options": [
+   "They are interchangeable",
+   "WHERE filters rows before grouping; HAVING filters groups afterwards",
+   "HAVING is faster on every query",
+   "WHERE only works with joins"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "left-join",
+  "topic": "DBMS",
+  "skill": "SQL & Indexing",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "Rows kept by a left join",
+  "prompt": "What does a LEFT JOIN return for a left-table row that has no match on the right?",
+  "referenceAnswer": "A left join keeps every left row and fills unmatched right columns with NULL.",
+  "options": [
+   "Nothing",
+   "The row with NULLs for the right-side columns",
+   "An error",
+   "The row joined to every right row"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "acid",
+  "topic": "DBMS",
+  "skill": "Transactions",
+  "kind": "written",
+  "difficulty": "easy",
+  "title": "ACID with a bank transfer",
+  "prompt": "Explain the ACID properties using a money transfer between two accounts.",
+  "referenceAnswer": "Atomicity: the debit and credit both happen or neither does. Consistency: constraints such as no negative balance and a constant total still hold. Isolation: a concurrent transfer does not see a half-finished one. Durability: once committed, it survives a crash because of the write-ahead log.",
+  "rubric": [
+   {
+    "concept": "atomicity",
+    "keywords": [
+     "atomic",
+     "all or nothing",
+     "rollback",
+     "roll back"
+    ]
+   },
+   {
+    "concept": "consistency",
+    "keywords": [
+     "consisten",
+     "constraint",
+     "invariant"
+    ]
+   },
+   {
+    "concept": "isolation",
+    "keywords": [
+     "isolat",
+     "concurren"
+    ]
+   },
+   {
+    "concept": "durability",
+    "keywords": [
+     "durab",
+     "crash",
+     "persist",
+     "commit"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "isolation-levels",
+  "topic": "DBMS",
+  "skill": "Transactions",
+  "kind": "written",
+  "difficulty": "hard",
+  "title": "Isolation levels and anomalies",
+  "prompt": "Describe the SQL isolation levels and which read anomalies each one allows.",
+  "referenceAnswer": "Read uncommitted allows dirty reads. Read committed stops them but a row can change between two reads. Repeatable read keeps read rows stable but the standard still allows phantoms. Serializable behaves like one-at-a-time execution. Higher levels cost throughput through locks or aborted transactions; MVCC engines differ in detail.",
+  "rubric": [
+   {
+    "concept": "read uncommitted and dirty reads",
+    "keywords": [
+     "uncommitted",
+     "dirty"
+    ]
+   },
+   {
+    "concept": "read committed and non-repeatable reads",
+    "keywords": [
+     "read committed",
+     "non-repeatable",
+     "nonrepeatable",
+     "unrepeatable"
+    ]
+   },
+   {
+    "concept": "repeatable read and phantoms",
+    "keywords": [
+     "repeatable read",
+     "phantom"
+    ]
+   },
+   {
+    "concept": "serializable",
+    "keywords": [
+     "serializ",
+     "serialis"
+    ]
+   },
+   {
+    "concept": "the performance trade-off",
+    "keywords": [
+     "lock",
+     "performance",
+     "throughput",
+     "mvcc",
+     "abort"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "deadlock-db",
+  "topic": "DBMS",
+  "skill": "Transactions",
+  "kind": "mcq",
+  "difficulty": "medium",
+  "title": "Two transactions waiting",
+  "prompt": "Transaction A locks row 1 then wants row 2; B locks row 2 then wants row 1. What do most databases do?",
+  "referenceAnswer": "The database detects the cycle in the wait-for graph (or times out) and rolls one back so the other can finish. The application should retry.",
+  "options": [
+   "Wait forever",
+   "Detect the deadlock and abort one transaction",
+   "Merge the two transactions",
+   "Release all locks silently"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "normal-form",
+  "topic": "DBMS",
+  "skill": "Transactions",
+  "kind": "mcq",
+  "difficulty": "medium",
+  "title": "Which normal form",
+  "prompt": "A table is in 2NF but a non-key column depends on another non-key column. Which form does it violate?",
+  "referenceAnswer": "3NF forbids transitive dependencies of non-key attributes on the key.",
+  "options": [
+   "1NF",
+   "2NF",
+   "3NF",
+   "It violates none"
+  ],
+  "correctOption": 2
+ },
+ {
+  "slug": "process-thread",
+  "topic": "OS",
+  "skill": "Concurrency",
+  "kind": "written",
+  "difficulty": "easy",
+  "title": "Process versus thread",
+  "prompt": "What is the difference between a process and a thread? When would you choose several processes?",
+  "referenceAnswer": "A process has its own address space; threads of one process share memory and file descriptors but keep their own stack and registers. Threads are cheaper to create and switch and communicate through shared memory, which needs synchronisation. Use processes when you want crash or security isolation, for example browser tabs, and communicate by IPC such as pipes or sockets.",
+  "rubric": [
+   {
+    "concept": "separate address spaces",
+    "keywords": [
+     "address space",
+     "memory space",
+     "isolated",
+     "isolation",
+     "own memory"
+    ]
+   },
+   {
+    "concept": "shared memory between threads",
+    "keywords": [
+     "share",
+     "shared"
+    ]
+   },
+   {
+    "concept": "creation and switching cost",
+    "keywords": [
+     "context switch",
+     "overhead",
+     "cheaper",
+     "lightweight",
+     "expensive"
+    ]
+   },
+   {
+    "concept": "communication",
+    "keywords": [
+     "ipc",
+     "pipe",
+     "socket",
+     "message"
+    ]
+   },
+   {
+    "concept": "fault isolation",
+    "keywords": [
+     "crash",
+     "fault",
+     "secur",
+     "sandbox"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "deadlock-conditions",
+  "topic": "OS",
+  "skill": "Concurrency",
+  "kind": "written",
+  "difficulty": "medium",
+  "title": "Breaking a deadlock",
+  "prompt": "What four conditions must hold for a deadlock, and how would you prevent one in your code?",
+  "referenceAnswer": "Mutual exclusion, hold and wait, no preemption and circular wait must all hold. Breaking any one prevents deadlock: most commonly, always acquire locks in the same global order, or lock them together with std::scoped_lock, or use try-lock with a timeout and back off.",
+  "rubric": [
+   {
+    "concept": "mutual exclusion",
+    "keywords": [
+     "mutual exclusion"
+    ]
+   },
+   {
+    "concept": "hold and wait",
+    "keywords": [
+     "hold and wait",
+     "hold-and-wait",
+     "holding"
+    ]
+   },
+   {
+    "concept": "no preemption",
+    "keywords": [
+     "preempt"
+    ]
+   },
+   {
+    "concept": "circular wait",
+    "keywords": [
+     "circular",
+     "cycle"
+    ]
+   },
+   {
+    "concept": "a prevention technique",
+    "keywords": [
+     "order",
+     "timeout",
+     "try_lock",
+     "scoped_lock",
+     "all at once"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "race-condition",
+  "topic": "OS",
+  "skill": "Concurrency",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "Unsafe counter",
+  "prompt": "Two threads each run counter++ 1000 times on a shared non-atomic int. What can be said about the result?",
+  "referenceAnswer": "counter++ is a read, modify, write sequence. Unsynchronised access is a data race. Use std::atomic or a mutex.",
+  "options": [
+   "It is always 2000",
+   "It may be lower than 2000, and in C++ the behaviour is undefined",
+   "It is always 1000",
+   "The program will not compile"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "semaphore-mutex",
+  "topic": "OS",
+  "skill": "Concurrency",
+  "kind": "mcq",
+  "difficulty": "medium",
+  "title": "Mutex or semaphore",
+  "prompt": "Which statement is correct?",
+  "referenceAnswer": "Ownership is the key difference. Semaphores count permits and are also used for signalling.",
+  "options": [
+   "A mutex has an owner that must unlock it; a counting semaphore can be signalled by any thread",
+   "A semaphore allows only one thread",
+   "A mutex counts available resources",
+   "They are identical in every language"
+  ],
+  "correctOption": 0
+ },
+ {
+  "slug": "virtual-memory",
+  "topic": "OS",
+  "skill": "Memory",
+  "kind": "written",
+  "difficulty": "medium",
+  "title": "How virtual memory works",
+  "prompt": "Explain virtual memory and paging. What happens on a page fault?",
+  "referenceAnswer": "Each process sees its own address space split into pages that map to physical frames through a page table, cached by the TLB. Touching a page that is not resident traps into the OS, which finds a free frame or evicts one (approximating LRU), loads the page from disk, updates the table and restarts the instruction. Too many faults causes thrashing.",
+  "rubric": [
+   {
+    "concept": "pages and frames",
+    "keywords": [
+     "page",
+     "frame"
+    ]
+   },
+   {
+    "concept": "the page table",
+    "keywords": [
+     "page table"
+    ]
+   },
+   {
+    "concept": "the TLB",
+    "keywords": [
+     "tlb",
+     "translation lookaside"
+    ]
+   },
+   {
+    "concept": "page fault handling",
+    "keywords": [
+     "fault",
+     "disk",
+     "swap",
+     "load"
+    ]
+   },
+   {
+    "concept": "replacement and thrashing",
+    "keywords": [
+     "lru",
+     "replace",
+     "evict",
+     "thrash"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "stack-heap",
+  "topic": "OS",
+  "skill": "Memory",
+  "kind": "written",
+  "difficulty": "easy",
+  "title": "Stack or heap",
+  "prompt": "Compare stack and heap memory. What kinds of bugs come with each?",
+  "referenceAnswer": "The stack holds call frames, is very fast and is freed automatically when a scope ends; deep recursion can overflow it. The heap serves dynamic sizes and longer lifetimes, costs more and can fragment. Heap bugs include leaks, double free and use after free, which smart pointers such as unique_ptr largely prevent.",
+  "rubric": [
+   {
+    "concept": "automatic lifetime on the stack",
+    "keywords": [
+     "automatic",
+     "scope",
+     "function call",
+     "frame",
+     "lifo"
+    ]
+   },
+   {
+    "concept": "manual or owned lifetime on the heap",
+    "keywords": [
+     "new",
+     "malloc",
+     "dynamic",
+     "delete",
+     "free",
+     "smart pointer",
+     "unique_ptr"
+    ]
+   },
+   {
+    "concept": "speed difference",
+    "keywords": [
+     "faster",
+     "fast",
+     "slower",
+     "fragment"
+    ]
+   },
+   {
+    "concept": "stack overflow",
+    "keywords": [
+     "overflow",
+     "recursion"
+    ]
+   },
+   {
+    "concept": "leaks and dangling pointers",
+    "keywords": [
+     "leak",
+     "dangling",
+     "use after free",
+     "use-after-free"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "thrashing",
+  "topic": "OS",
+  "skill": "Memory",
+  "kind": "mcq",
+  "difficulty": "medium",
+  "title": "A busy but stuck system",
+  "prompt": "CPU usage falls while disk paging is very high after more processes are started. What is happening?",
+  "referenceAnswer": "The working sets no longer fit in RAM, so processes spend their time faulting instead of running.",
+  "options": [
+   "Deadlock",
+   "Thrashing",
+   "Starvation of I/O",
+   "A memory leak in the kernel"
+  ],
+  "correctOption": 1
+ },
+ {
+  "slug": "lru",
+  "topic": "OS",
+  "skill": "Memory",
+  "kind": "mcq",
+  "difficulty": "easy",
+  "title": "Least recently used",
+  "prompt": "With 3 frames and LRU replacement, the pages 1, 2, 3, 1, 4 are accessed. Which page is evicted when 4 arrives?",
+  "referenceAnswer": "After re-using 1, page 2 is the one used least recently.",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "correctOption": 1
+ }
+]

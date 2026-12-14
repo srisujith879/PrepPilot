@@ -1,0 +1,20 @@
+# One command: docker compose up --build   then open http://localhost:8090
+name: preppilot-studio   # a distinct name, so it never touches another "preppilot" project
+services:
+  app:
+    build: .
+    ports:
+      - "${PREPPILOT_PORT:-8090}:8090"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_FALLBACK_MODEL: ${AI_FALLBACK_MODEL:-}
+      AI_REASONING_EFFORT: ${AI_REASONING_EFFORT-high}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - data:/data
+    restart: "no"        # it runs only when you start it
+volumes:
+  data:

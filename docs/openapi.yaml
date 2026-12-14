@@ -1,0 +1,799 @@
+openapi: 3.0.3
+info:
+  title: PrepPilot API
+  version: 1.0.0
+  description: |
+    Send `Authorization: Bearer <token>` on every endpoint except health, register and login.
+    Errors look like {"error": {"code", "message", "fields?"}}. Rate limit: 120 requests burst, then 240 per minute;
+    sign-in and register: 10 per minute. Request bodies are limited to 64 KB.
+    The live room uses a WebSocket at /ws/room?code=CODE (documented under that path).
+servers:
+  - url: http://localhost:8090
+security:
+  - bearer: []
+paths:
+  /api/health:
+    get:
+      summary: Health check and active AI provider
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  aiProvider:
+                    type: string
+      security: []
+  /api/openapi.yaml:
+    get:
+      summary: This document
+      responses:
+        '200':
+          description: Success
+          content:
+            application/yaml:
+              schema:
+                type: string
+      security: []
+  /api/auth/register:
+    post:
+      summary: Create an account
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: Body is not valid JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - name
+              - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 60
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                  description: At least one letter and one number
+  /api/auth/login:
+    post:
+      summary: Sign in
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: Body is not valid JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+  /api/auth/me:
+    get:
+      summary: The signed-in user
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/questions:
+    get:
+      summary: List questions, with your best score
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  questions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Question'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: topic
+        in: query
+        schema:
+          type: string
+          enum:
+          - DSA
+          - OOP
+          - DBMS
+          - OS
+        required: false
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - mcq
+          - written
+          - coding
+        required: false
+      - name: difficulty
+        in: query
+        schema:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+        required: false
+  /api/questions/{id}:
+    get:
+      summary: One question (never includes the answer)
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  question:
+                    $ref: '#/components/schemas/Question'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+        required: true
+  /api/questions/{id}/attempts:
+    post:
+      summary: Submit an answer. Multiple choice returns 201 graded; written and coding return 202 pending
+        (poll the attempt)
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  attempt:
+                    $ref: '#/components/schemas/Attempt'
+        '400':
+          description: Body is not valid JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '201':
+          description: Multiple choice, graded at once
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  attempt:
+                    $ref: '#/components/schemas/Attempt'
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+        required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                choice:
+                  type: integer
+                  description: 'For mcq: zero-based option'
+                answer:
+                  type: string
+                  maxLength: 10000
+                  description: For written and coding
+  /api/attempts:
+    get:
+      summary: Your 30 most recent attempts
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  attempts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Attempt'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/attempts/{id}:
+    get:
+      summary: One of your attempts
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  attempt:
+                    $ref: '#/components/schemas/Attempt'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+        required: true
+  /api/dashboard:
+    get:
+      summary: Progress analytics
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: tzOffset
+        in: query
+        schema:
+          type: integer
+          minimum: -720
+          maximum: 840
+        required: false
+        description: Minutes east of UTC, e.g. 330 for India
+  /api/rooms:
+    get:
+      summary: Rooms you belong to (latest 20)
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rooms:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Room'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Create an interview room
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  room:
+                    $ref: '#/components/schemas/Room'
+        '400':
+          description: Body is not valid JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - title
+              properties:
+                title:
+                  type: string
+                  minLength: 2
+                  maxLength: 80
+                questionId:
+                  type: integer
+                  nullable: true
+  /api/rooms/{code}:
+    get:
+      summary: Look up a room by its code
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  room:
+                    $ref: '#/components/schemas/Room'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: code
+        in: path
+        schema:
+          type: string
+        required: true
+  /ws/room:
+    get:
+      summary: WebSocket for the live room
+      security: []
+      parameters:
+      - name: code
+        in: query
+        schema:
+          type: string
+        required: true
+      description: 'First client message: {"type":"auth","token":"..."}. Then send: update {data: base64
+        Yjs update}, awareness {data: base64}, chat {text}, language {value: cpp|python|javascript}. Server
+        sends: joined {you, language, updates[], chat[]}, presence {users[]}, update, awareness, chat
+        {message}, language, error {message}. A refused join closes with code 1008 and the reason as text.'
+      responses:
+        '101':
+          description: Switching to WebSocket
+        '400':
+          description: Missing or bad room code
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            fields:
+              type: object
+              additionalProperties:
+                type: string
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        topic:
+          type: string
+        skill:
+          type: string
+        kind:
+          type: string
+        difficulty:
+          type: string
+        title:
+          type: string
+        prompt:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        starterCode:
+          type: string
+        bestScore:
+          type: integer
+          nullable: true
+    Feedback:
+      type: object
+      properties:
+        score:
+          type: integer
+        summary:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        mistakes:
+          type: array
+          items:
+            type: string
+        betterApproach:
+          type: string
+        provider:
+          type: string
+        notice:
+          type: string
+    Attempt:
+      type: object
+      properties:
+        id:
+          type: integer
+        questionId:
+          type: integer
+        questionTitle:
+          type: string
+        topic:
+          type: string
+        status:
+          type: string
+          enum:
+          - pending
+          - done
+        answer:
+          type: string
+        createdAt:
+          type: integer
+        score:
+          type: integer
+          nullable: true
+        feedback:
+          allOf:
+          - $ref: '#/components/schemas/Feedback'
+          nullable: true
+        correctOption:
+          type: integer
+    Room:
+      type: object
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+        language:
+          type: string
+        createdAt:
+          type: integer
+        questionId:
+          type: integer
+          nullable: true
+    Dashboard:
+      type: object
+      properties:
+        totalAttempts:
+          type: integer
+        accuracy:
+          type: integer
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        solved:
+          type: integer
+        totalQuestions:
+          type: integer
+        topics:
+          type: array
+          items:
+            type: object
+            properties:
+              topic:
+                type: string
+              attempts:
+                type: integer
+              accuracy:
+                type: integer
+        radar:
+          type: object
+          properties:
+            skills:
+              type: array
+              items:
+                type: string
+            values:
+              type: array
+              items:
+                type: integer
+            history:
+              type: array
+              items:
+                type: object
+                properties:
+                  daysAgo:
+                    type: integer
+                  values:
+                    type: array
+                    items:
+                      type: integer
+        suggestions:
+          type: array
+          items:
+            type: object
+            properties:
+              skill:
+                type: string
+              mastery:
+                type: integer
+              questionId:
+                type: integer
+              questionTitle:
+                type: string
+        activity:
+          type: array
+          items:
+            type: object
+            properties:
+              daysAgo:
+                type: integer
+              count:
+                type: integer
