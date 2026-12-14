@@ -8,6 +8,10 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with: { node-version: '22.22.2' }
+        - name: Build frontend for API tests
+          run: npm ci && npm run build
+          
+          working-directory: frontend
       - run: sudo apt-get update && sudo apt-get install -y ninja-build libsqlite3-dev libssl-dev libcurl4-openssl-dev
       - run: cmake -S backend -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build
