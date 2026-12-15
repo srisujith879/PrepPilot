@@ -88,13 +88,15 @@ struct SecurityHeaders {
 
 struct RateLimit {
   struct context {};
-  std::shared_ptr<RateLimiter> general, auth;
+  std::shared_ptr<RateLimiter> general, auth, reset;
   int proxyHops = 0;
 
   void before_handle(crow::request& req, crow::response& res, context&) {
     if (req.url.rfind("/api/", 0) != 0 || req.url == "/api/health") return;
     const bool isAuth = req.url == "/api/auth/login" || req.url == "/api/auth/register";
-    auto& limiter = isAuth ? auth : general;
+    // Reset requests have their own small budget: each one can send an email or test a code.
+    const bool isReset = req.url == "/api/auth/forgot-password" || req.url == "/api/auth/reset-password";
+    auto& limiter = isReset ? reset : isAuth ? auth : general;
     if (limiter && !limiter->allow(clientIp(req, proxyHops))) {
       res = errorReply(429, "rate_limited", "Too many requests. Wait a moment and try again.");
       res.set_header("Retry-After", "10");

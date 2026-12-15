@@ -16,6 +16,12 @@ struct User {
   std::string email, name, passwordHash;
 };
 
+struct PasswordReset {
+  std::int64_t id = 0, userId = 0, expiresAt = 0, createdAt = 0;
+  int attempts = 0;
+  std::string codeHash;
+};
+
 struct Concept {
   std::string name;
   std::vector<std::string> keywords;  // any one of these counts as covering the concept

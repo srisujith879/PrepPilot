@@ -87,6 +87,20 @@ The manual run does not read `.env`. Export the variables first: `set -a; source
 For frontend development with hot reload, keep the server running and start `npm run dev` in
 `frontend/` (http://localhost:5173).
 
+### Forgot password by email
+
+"Forgot password?" on the sign-in page emails a 6-digit code. It expires after 10 minutes, works once,
+and locks after 5 wrong tries. Only a hash of the code is stored. The answer is the same whether or not
+the email has an account. Emails go through [Brevo](https://www.brevo.com)'s HTTPS API, because Render's
+free plan blocks SMTP.
+
+1. Create a free Brevo account and verify a sender address (Senders, Domains & Dedicated IPs).
+2. Create an API key (SMTP & API, then API Keys).
+3. Set `BREVO_API_KEY` and `EMAIL_FROM` (the verified sender) in `.env` or in Render's Environment tab.
+
+Without them the app still runs, but no emails are sent. Signed-in sessions stay valid after a reset
+until their 12-hour token expires.
+
 ## Architecture
 
 ```mermaid

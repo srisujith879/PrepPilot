@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <ctime>
 
+#include "auth/password_reset.hpp"
 #include "db/seed.hpp"
 #include "http/routes.hpp"
 
@@ -59,14 +60,24 @@ int main() {
     feedback.recoverPending();
     RoomHub hub(db);
 
+    // Password-reset email goes through Brevo's HTTPS API (Render's free plan blocks SMTP).
+    std::shared_ptr<EmailSender> mailer;
+    if (!env("BREVO_API_KEY", "").empty() && !env("EMAIL_FROM", "").empty())
+      mailer = std::make_shared<BrevoEmailSender>(env("BREVO_API_KEY", ""), env("EMAIL_FROM", ""),
+                                                  env("EMAIL_FROM_NAME", "PrepPilot"));
+    else
+      log::warn("BREVO_API_KEY or EMAIL_FROM is not set: password-reset emails cannot be sent.");
+    PasswordResetService passwordReset(db, mailer);
+
     http::App app;
     app.loglevel(crow::LogLevel::Warning);
     auto& limits = app.get_middleware<http::RateLimit>();
     limits.general = std::make_shared<RateLimiter>(120, 4);       // burst 120, then 240 per minute
     limits.auth = std::make_shared<RateLimiter>(10, 10.0 / 60);   // 10 tries, then 10 per minute
+    limits.reset = std::make_shared<RateLimiter>(5, 5.0 / 60);    // 5 tries, then 5 per minute
     limits.proxyHops = std::stoi(env("PROXY_HOPS", "0"));
 
-    http::registerRoutes(app, {db, tokens, feedback, hub, std::make_shared<RateLimiter>(10, 0.2)});
+    http::registerRoutes(app, {db, tokens, feedback, hub, passwordReset, std::make_shared<RateLimiter>(10, 0.2)});
     http::registerStaticFiles(app, env("WEB_DIR", "frontend/dist"), env("OPENAPI_FILE", "docs/openapi.yaml"));
 
     const int port = std::stoi(env("PORT", "8090"));

@@ -3,6 +3,7 @@
 
 #include "ai/feedback_service.hpp"
 #include "auth/password.hpp"
+#include "auth/password_reset.hpp"
 #include "auth/token.hpp"
 #include "core/analytics.hpp"
 #include "core/rate_limiter.hpp"
@@ -273,4 +274,102 @@ TEST_CASE("a room holds two people, relays edits and persists them") {
   CHECK(hub.join(room.code, b, &again).empty());  // members can reconnect
   CHECK(again.inbox.front()["updates"].size() == 1);
   CHECK(again.inbox.front()["chat"].size() == 1);
+}
+
+// ---- forgot password -------------------------------------------------------
+namespace {
+
+struct FakeMailer : EmailSender {
+  std::vector<std::string> to, text;
+  bool send(const std::string& recipient, const std::string&, const std::string& body) override {
+    to.push_back(recipient);
+    text.push_back(body);
+    return true;
+  }
+  // The 6-digit code is the first run of digits in the message.
+  std::string lastCode() const {
+    const auto& t = text.back();
+    const auto at = t.find_first_of("0123456789");
+    return t.substr(at, 6);
+  }
+};
+
+struct ResetFixture : Fixture {
+  std::shared_ptr<FakeMailer> mailer = std::make_shared<FakeMailer>();
+  PasswordResetService service{db, mailer, false};
+  User alice = user("alice@test.dev");
+  const std::int64_t t0 = 1'000'000;
+  static constexpr const char* newPassword = "Brand-new-1";
+};
+
+}  // namespace
+
+TEST_CASE("a reset code changes the password and works only once") {
+  ResetFixture f;
+  f.service.request("alice@test.dev", f.t0);
+  REQUIRE(f.mailer->to == std::vector<std::string>{"alice@test.dev"});
+  const std::string code = f.mailer->lastCode();
+  CHECK(isResetCode(code));
+
+  CHECK(f.service.confirm("alice@test.dev", code, ResetFixture::newPassword, f.t0 + 30) ==
+        PasswordResetService::Result::Ok);
+  CHECK(verifyPassword(ResetFixture::newPassword, Users(f.db).byEmail("alice@test.dev")->passwordHash));
+  CHECK(f.service.confirm("alice@test.dev", code, "Another-pass-2", f.t0 + 40) ==
+        PasswordResetService::Result::Invalid);
+}
+
+TEST_CASE("unknown emails get no mail and no error") {
+  ResetFixture f;
+  f.service.request("nobody@test.dev", f.t0);
+  CHECK(f.mailer->to.empty());
+  CHECK(f.service.confirm("nobody@test.dev", "123456", ResetFixture::newPassword, f.t0) ==
+        PasswordResetService::Result::Invalid);
+}
+
+TEST_CASE("codes expire after ten minutes") {
+  ResetFixture f;
+  f.service.request("alice@test.dev", f.t0);
+  const std::string code = f.mailer->lastCode();
+  CHECK(f.service.confirm("alice@test.dev", code, ResetFixture::newPassword,
+                          f.t0 + PasswordResetService::kCodeSeconds) == PasswordResetService::Result::Invalid);
+}
+
+TEST_CASE("five wrong tries lock the code, even for the right answer") {
+  ResetFixture f;
+  f.service.request("alice@test.dev", f.t0);
+  const std::string code = f.mailer->lastCode();
+  const std::string wrong = code == "000000" ? "000001" : "000000";
+  for (int i = 0; i < PasswordResetService::kMaxAttempts; ++i)
+    CHECK(f.service.confirm("alice@test.dev", wrong, ResetFixture::newPassword, f.t0 + i) ==
+          PasswordResetService::Result::Invalid);
+  CHECK(f.service.confirm("alice@test.dev", code, ResetFixture::newPassword, f.t0 + 10) ==
+        PasswordResetService::Result::Invalid);
+  CHECK_FALSE(verifyPassword(ResetFixture::newPassword, Users(f.db).byEmail("alice@test.dev")->passwordHash));
+}
+
+TEST_CASE("a new code replaces the old one, but not within the cooldown") {
+  ResetFixture f;
+  f.service.request("alice@test.dev", f.t0);
+  f.service.request("alice@test.dev", f.t0 + 5);  // too soon: ignored
+  CHECK(f.mailer->to.size() == 1);
+  const std::string first = f.mailer->lastCode();
+
+  f.service.request("alice@test.dev", f.t0 + PasswordResetService::kCooldownSeconds + 1);
+  REQUIRE(f.mailer->to.size() == 2);
+  const std::string second = f.mailer->lastCode();
+  if (first != second)  // the old code is dead once a new one exists
+    CHECK(f.service.confirm("alice@test.dev", first, ResetFixture::newPassword, f.t0 + 100) ==
+          PasswordResetService::Result::Invalid);
+  CHECK(f.service.confirm("alice@test.dev", second, ResetFixture::newPassword, f.t0 + 101) ==
+        PasswordResetService::Result::Ok);
+}
+
+TEST_CASE("reset input rules") {
+  CHECK(isResetCode("012345"));
+  CHECK_FALSE(isResetCode("12345"));
+  CHECK_FALSE(isResetCode("1234567"));
+  CHECK_FALSE(isResetCode("12a456"));
+  CHECK_FALSE(passwordProblem("Passw0rd-ok").size());
+  CHECK(passwordProblem("short1").size());
+  CHECK(passwordProblem("nodigitshere").size());
 }

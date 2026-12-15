@@ -1,10 +1,12 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import CommandPalette from './components/CommandPalette';
 import FeedbackView from './components/FeedbackView';
 import { api, ApiError } from './lib/api';
+import { AuthProvider } from './lib/auth';
 import { fromBase64, toBase64 } from './lib/base64';
+import AuthPage from './pages/AuthPage';
 import { point, radarPath } from './lib/radar';
 
 afterEach(() => {
@@ -79,5 +81,31 @@ describe('feedback view', () => {
     expect(screen.getByText('42')).toBeTruthy();
     expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy();
     expect(document.querySelector('img')).toBeNull();
+  });
+});
+
+describe('forgot password screens', () => {
+  it('asks for a code, then sets the new password and returns to sign in', async () => {
+    const calls: { url: string; body: unknown }[] = [];
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      calls.push({ url, body: JSON.parse(String(init.body)) });
+      const message = url.endsWith('forgot-password') ? 'We sent a code.' : 'Password updated. You can sign in now.';
+      return new Response(JSON.stringify({ message }), { status: 200 });
+    });
+    render(<AuthProvider><AuthPage /></AuthProvider>);
+
+    fireEvent.click(screen.getByText('Forgot password?'));
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.co' } });
+    fireEvent.click(screen.getByText('Send code'));
+    await screen.findByText('We sent a code.');
+    expect(calls[0]).toEqual({ url: '/api/auth/forgot-password', body: { email: 'a@b.co' } });
+
+    fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '123456' } });
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'Brand-new-1' } });
+    fireEvent.click(screen.getByText('Set new password'));
+    await waitFor(() => expect(screen.getByText('Password updated. You can sign in now.')).toBeTruthy());
+    expect(calls[1]).toEqual({
+      url: '/api/auth/reset-password', body: { email: 'a@b.co', code: '123456', password: 'Brand-new-1' } });
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
   });
 });

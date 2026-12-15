@@ -98,6 +98,42 @@ std::optional<User> Users::byId(std::int64_t id) {
   return readUser(s);
 }
 
+void Users::setPassword(std::int64_t id, const std::string& hash) {
+  db_.run("UPDATE users SET password_hash = ? WHERE id = ?", hash, id);
+}
+
+void PasswordResets::replace(std::int64_t userId, const std::string& codeHash, std::int64_t expiresAt,
+                             std::int64_t now) {
+  db_.run("INSERT INTO password_resets (user_id, code_hash, attempts, expires_at, created_at) "
+          "VALUES (?, ?, 0, ?, ?) ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, "
+          "attempts = 0, expires_at = excluded.expires_at, created_at = excluded.created_at",
+          userId, codeHash, expiresAt, now);
+}
+
+std::optional<PasswordReset> PasswordResets::forUser(std::int64_t userId) {
+  auto guard = db_.lock();
+  Statement s(db_.handle(),
+              "SELECT id, user_id, code_hash, attempts, expires_at, created_at FROM password_resets WHERE user_id = ?");
+  s.bind(1, userId);
+  if (!s.step()) return std::nullopt;
+  PasswordReset r;
+  r.id = s.integer(0);
+  r.userId = s.integer(1);
+  r.codeHash = s.text(2);
+  r.attempts = static_cast<int>(s.integer(3));
+  r.expiresAt = s.integer(4);
+  r.createdAt = s.integer(5);
+  return r;
+}
+
+void PasswordResets::addAttempt(std::int64_t id) {
+  db_.run("UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?", id);
+}
+
+void PasswordResets::removeForUser(std::int64_t userId) {
+  db_.run("DELETE FROM password_resets WHERE user_id = ?", userId);
+}
+
 void Questions::upsert(const Question& q) {
   json rubric = json::array();
   for (const auto& c : q.rubric) rubric.push_back({{"concept", c.name}, {"keywords", c.keywords}});

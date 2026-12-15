@@ -41,7 +41,7 @@ target_link_libraries(argon2_vendor PUBLIC Threads::Threads)
 # Business logic. It does not depend on Crow, so it can be unit tested directly.
 add_library(preppilot_core STATIC
   src/db/database.cpp src/db/repositories.cpp src/db/seed.cpp
-  src/auth/password.cpp src/auth/token.cpp
+  src/auth/password.cpp src/auth/token.cpp src/auth/password_reset.cpp src/notify/email_sender.cpp
   src/ai/offline_provider.cpp src/ai/openai_provider.cpp src/ai/feedback_service.cpp
   src/rooms/hub.cpp
   src/core/analytics.cpp src/core/validation.cpp src/core/rate_limiter.cpp)

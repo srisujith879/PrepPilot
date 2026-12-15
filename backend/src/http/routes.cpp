@@ -96,6 +96,34 @@ void authRoutes(App& app, Services s) {
     });
   });
 
+  // Always the same answer, whether or not the email has an account, so this cannot be used to
+  // find out who is registered.
+  CROW_ROUTE(app, "/api/auth/forgot-password").methods(crow::HTTPMethod::Post)([s](const crow::request& req) {
+    return guard([&] {
+      const json body = parseBody(req);
+      const std::string email = lower(trim(stringField(body, "email")));
+      if (!isEmail(email))
+        throw ApiError(422, "validation_failed", "Check the highlighted fields.", {{"email", "Enter a valid email address."}});
+      s.passwordReset.request(email, now());
+      return reply(200, {{"message", "If an account exists for that email, we sent a 6-digit code. It expires in 10 minutes."}});
+    });
+  });
+
+  CROW_ROUTE(app, "/api/auth/reset-password").methods(crow::HTTPMethod::Post)([s](const crow::request& req) {
+    return guard([&] {
+      const json body = parseBody(req);
+      const std::string email = lower(trim(stringField(body, "email")));
+      const std::string code = trim(stringField(body, "code"));
+      const std::string password = stringField(body, "password");
+      if (const auto problem = passwordProblem(password); !problem.empty())
+        throw ApiError(422, "validation_failed", "Check the highlighted fields.", {{"password", problem}});
+      const bool ok = isResetCode(code) &&
+                      s.passwordReset.confirm(email, code, password, now()) == PasswordResetService::Result::Ok;
+      if (!ok) throw ApiError(400, "invalid_code", "That code is wrong or has expired. Ask for a new one.");
+      return reply(200, {{"message", "Password updated. You can sign in now."}});
+    });
+  });
+
   CROW_ROUTE(app, "/api/auth/me")([s](const crow::request& req) {
     return guard([&] { return reply(200, {{"user", userJson(requireUser(req, s))}}); });
   });

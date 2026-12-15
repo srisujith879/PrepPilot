@@ -10,6 +10,10 @@ services:
         generateValue: true
       - key: AI_API_KEY
         sync: false          # Render asks you for it; it is never stored in Git
+      - key: BREVO_API_KEY
+        sync: false          # forgot-password emails; asked on first deploy, never stored in Git
+      - key: EMAIL_FROM
+        sync: false          # a sender address you verified in Brevo
       - key: PROXY_HOPS
         value: "1"           # check the "forwardedFor" field in the logs, see README
       - key: SEED_DEMO

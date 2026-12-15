@@ -14,6 +14,20 @@ class Users {
   std::optional<User> create(const std::string& email, const std::string& name, const std::string& hash);
   std::optional<User> byEmail(const std::string& email);
   std::optional<User> byId(std::int64_t id);
+  void setPassword(std::int64_t id, const std::string& hash);
+
+ private:
+  Database& db_;
+};
+
+// At most one reset code per user; asking for a new one replaces the old one.
+class PasswordResets {
+ public:
+  explicit PasswordResets(Database& db) : db_(db) {}
+  void replace(std::int64_t userId, const std::string& codeHash, std::int64_t expiresAt, std::int64_t now);
+  std::optional<PasswordReset> forUser(std::int64_t userId);
+  void addAttempt(std::int64_t id);
+  void removeForUser(std::int64_t userId);
 
  private:
   Database& db_;

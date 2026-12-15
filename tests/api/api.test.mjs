@@ -208,6 +208,28 @@ test('one keep-alive connection can fetch several files', async () => {
   agent.destroy();
 });
 
+test('forgot password never reveals whether an email has an account', async () => {
+  const known = `reset-${stamp}@test.dev`;
+  await call('/api/auth/register', { method: 'POST', body: { email: known, name: 'Reset Person', password: 'Passw0rd-test' } });
+  const a = await call('/api/auth/forgot-password', { method: 'POST', body: { email: known } });
+  const b = await call('/api/auth/forgot-password', { method: 'POST', body: { email: `nobody-${stamp}@test.dev` } });
+  assert.equal(a.status, 200);
+  assert.equal(b.status, 200);
+  assert.deepEqual(a.data, b.data);
+  assert.equal((await call('/api/auth/forgot-password', { method: 'POST', body: { email: 'not-an-email' } })).status, 422);
+});
+
+test('a wrong reset code is refused', async () => {
+  const email = `reset-${stamp}@test.dev`;
+  const bad = await call('/api/auth/reset-password', {
+    method: 'POST', body: { email, code: '000000', password: 'Another-pass-2' } });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.data.error.code, 'invalid_code');
+  const weak = await call('/api/auth/reset-password', {
+    method: 'POST', body: { email, code: '000000', password: 'weak' } });
+  assert.equal(weak.status, 422);
+});
+
 test('login attempts are rate limited', async () => {
   const statuses = [];
   for (let i = 0; i < 15; i++) {

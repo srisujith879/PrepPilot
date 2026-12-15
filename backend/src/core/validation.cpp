@@ -27,14 +27,23 @@ bool isEmail(const std::string& value) {
   return dot != std::string::npos && dot > at + 1 && dot + 1 < value.size();
 }
 
+std::string passwordProblem(const std::string& password) {
+  const bool letter = std::any_of(password.begin(), password.end(), [](unsigned char c) { return std::isalpha(c); });
+  const bool digit = std::any_of(password.begin(), password.end(), [](unsigned char c) { return std::isdigit(c); });
+  if (password.size() < 8 || password.size() > 128 || !letter || !digit)
+    return "Use 8 to 128 characters with at least one letter and one number.";
+  return {};
+}
+
+bool isResetCode(const std::string& value) {
+  return value.size() == 6 && std::all_of(value.begin(), value.end(), [](unsigned char c) { return std::isdigit(c); });
+}
+
 FieldErrors validateRegistration(const std::string& email, const std::string& name, const std::string& password) {
   FieldErrors errors;
   if (!isEmail(email)) errors["email"] = "Enter a valid email address.";
   if (name.size() < 2 || name.size() > 60) errors["name"] = "Name must be 2 to 60 characters.";
-  const bool letter = std::any_of(password.begin(), password.end(), [](unsigned char c) { return std::isalpha(c); });
-  const bool digit = std::any_of(password.begin(), password.end(), [](unsigned char c) { return std::isdigit(c); });
-  if (password.size() < 8 || password.size() > 128 || !letter || !digit)
-    errors["password"] = "Use 8 to 128 characters with at least one letter and one number.";
+  if (const auto problem = passwordProblem(password); !problem.empty()) errors["password"] = problem;
   return errors;
 }
 
