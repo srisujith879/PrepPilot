@@ -17,6 +17,7 @@ struct Services {
   RoomHub& hub;
   PasswordResetService& passwordReset;
   std::shared_ptr<RateLimiter> attemptLimiter;
+  std::string adminKey;  // empty = admin list switched off
 };
 
 void registerRoutes(App& app, Services services);

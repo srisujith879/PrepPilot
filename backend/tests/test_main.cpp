@@ -373,3 +373,15 @@ TEST_CASE("reset input rules") {
   CHECK(passwordProblem("short1").size());
   CHECK(passwordProblem("nodigitshere").size());
 }
+
+TEST_CASE("the admin list shows newest signups first and never a password hash") {
+  Fixture f;
+  Users users(f.db);
+  users.create("first@test.dev", "First", "secret-hash-1");
+  users.create("second@test.dev", "Second", "secret-hash-2");
+  const auto all = users.all();
+  REQUIRE(all.size() == 2);
+  CHECK(all.front().email == "second@test.dev");
+  CHECK(all.back().email == "first@test.dev");
+  CHECK(all.front().createdAt > 0);
+}

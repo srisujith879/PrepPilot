@@ -15,6 +15,7 @@ services:
       BREVO_API_KEY: ${BREVO_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-PrepPilot}
+      ADMIN_KEY: ${ADMIN_KEY:-}
       SEED_DEMO: ${SEED_DEMO:-true}
     volumes:
       - data:/data

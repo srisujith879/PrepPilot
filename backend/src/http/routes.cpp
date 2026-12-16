@@ -1,5 +1,7 @@
 #include "http/routes.hpp"
 
+#include <openssl/crypto.h>
+
 #include <ctime>
 #include <map>
 
@@ -126,6 +128,31 @@ void authRoutes(App& app, Services s) {
 
   CROW_ROUTE(app, "/api/auth/me")([s](const crow::request& req) {
     return guard([&] { return reply(200, {{"user", userJson(requireUser(req, s))}}); });
+  });
+}
+
+// ---- admin: who has signed up -----------------------------------------------
+// Switched off unless ADMIN_KEY is set. Answers 404 (not 401) when off or wrong, so the page
+// does not announce itself. Lists emails and names, never passwords.
+void adminRoutes(App& app, Services s) {
+  CROW_ROUTE(app, "/api/admin/users")([s](const crow::request& req) {
+    return guard([&] {
+      const char* given = req.url_params.get("key");
+      const std::string key = given ? given : "";
+      const bool ok = s.adminKey.size() >= 16 && key.size() == s.adminKey.size() &&
+                      CRYPTO_memcmp(key.data(), s.adminKey.data(), key.size()) == 0;
+      if (!ok) throw ApiError(404, "not_found", "Not found.");
+      json users = json::array();
+      for (const auto& u : Users(s.db).all()) {
+        char when[32];
+        const std::time_t t = static_cast<std::time_t>(u.createdAt);
+        std::tm utc{};
+        gmtime_r(&t, &utc);
+        std::strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S UTC", &utc);
+        users.push_back({{"id", u.id}, {"name", u.name}, {"email", u.email}, {"signedUp", when}});
+      }
+      return reply(200, {{"count", users.size()}, {"users", users}});
+    });
   });
 }
 
@@ -347,6 +374,7 @@ void registerRoutes(App& app, Services services) {
     return reply(200, {{"status", "ok"}, {"aiProvider", services.feedback.providerName()}});
   });
   authRoutes(app, services);
+  adminRoutes(app, services);
   practiceRoutes(app, services);
   roomRoutes(app, services);
   socketRoutes(app, services);

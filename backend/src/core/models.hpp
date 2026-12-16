@@ -16,6 +16,12 @@ struct User {
   std::string email, name, passwordHash;
 };
 
+// What the admin list shows. Never includes the password hash.
+struct UserSummary {
+  std::int64_t id = 0, createdAt = 0;
+  std::string email, name;
+};
+
 struct PasswordReset {
   std::int64_t id = 0, userId = 0, expiresAt = 0, createdAt = 0;
   int attempts = 0;

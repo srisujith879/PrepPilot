@@ -14,6 +14,7 @@ class Users {
   std::optional<User> create(const std::string& email, const std::string& name, const std::string& hash);
   std::optional<User> byEmail(const std::string& email);
   std::optional<User> byId(std::int64_t id);
+  std::vector<UserSummary> all();  // newest first
   void setPassword(std::int64_t id, const std::string& hash);
 
  private:

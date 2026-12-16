@@ -98,6 +98,14 @@ std::optional<User> Users::byId(std::int64_t id) {
   return readUser(s);
 }
 
+std::vector<UserSummary> Users::all() {
+  auto guard = db_.lock();
+  Statement s(db_.handle(), "SELECT id, email, name, created_at FROM users ORDER BY created_at DESC, id DESC");
+  std::vector<UserSummary> out;
+  while (s.step()) out.push_back({s.integer(0), s.integer(3), s.text(1), s.text(2)});
+  return out;
+}
+
 void Users::setPassword(std::int64_t id, const std::string& hash) {
   db_.run("UPDATE users SET password_hash = ? WHERE id = ?", hash, id);
 }

@@ -14,6 +14,8 @@ services:
         sync: false          # forgot-password emails; asked on first deploy, never stored in Git
       - key: EMAIL_FROM
         sync: false          # a sender address you verified in Brevo
+      - key: ADMIN_KEY
+        sync: false          # optional: lets you see signups at /api/admin/users?key=...
       - key: PROXY_HOPS
         value: "1"           # check the "forwardedFor" field in the logs, see README
       - key: SEED_DEMO

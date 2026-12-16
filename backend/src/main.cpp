@@ -75,9 +75,10 @@ int main() {
     limits.general = std::make_shared<RateLimiter>(120, 4);       // burst 120, then 240 per minute
     limits.auth = std::make_shared<RateLimiter>(10, 10.0 / 60);   // 10 tries, then 10 per minute
     limits.reset = std::make_shared<RateLimiter>(5, 5.0 / 60);    // 5 tries, then 5 per minute
+    limits.admin = std::make_shared<RateLimiter>(10, 10.0 / 60);  // guessing the key gets slow fast
     limits.proxyHops = std::stoi(env("PROXY_HOPS", "0"));
 
-    http::registerRoutes(app, {db, tokens, feedback, hub, passwordReset, std::make_shared<RateLimiter>(10, 0.2)});
+    http::registerRoutes(app, {db, tokens, feedback, hub, passwordReset, std::make_shared<RateLimiter>(10, 0.2), env("ADMIN_KEY", "")});
     http::registerStaticFiles(app, env("WEB_DIR", "frontend/dist"), env("OPENAPI_FILE", "docs/openapi.yaml"));
 
     const int port = std::stoi(env("PORT", "8090"));

@@ -230,6 +230,11 @@ test('a wrong reset code is refused', async () => {
   assert.equal(weak.status, 422);
 });
 
+test('the admin list is off without the right key', async () => {
+  assert.equal((await call('/api/admin/users')).status, 404);
+  assert.equal((await call('/api/admin/users?key=wrong-key-wrong-key')).status, 404);
+});
+
 test('login attempts are rate limited', async () => {
   const statuses = [];
   for (let i = 0; i < 15; i++) {
