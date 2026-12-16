@@ -50,7 +50,7 @@ struct AiConfig {
   std::string model = "gemini-4-hydrogen";
   std::string fallbackModel = "gemini-3.8-flash";
   std::string reasoningEffort = "high";  // empty = let the model decide
-  long timeoutSeconds = 90;
+  long timeoutSeconds = 20;
 };
 
 // Works with any OpenAI-compatible /chat/completions endpoint (Gemini, Groq, OpenRouter, OpenAI).
